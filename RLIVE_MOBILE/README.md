@@ -38,14 +38,38 @@ npm start
 ```
 The Flutter-side protocol wrapper is `lib/services/signaling_client.dart`. Supply a deployed secure `wss://` URL from app configuration before connecting a real device.
 
+## WebRTC mobile call screen (added)
+The Discover screen now opens `lib/screens/call_page.dart`, which contains the first WebRTC call flow:
+- Camera and microphone permission requests
+- Local and remote video renderers
+- Peer connection creation with a public STUN server
+- Offer/answer exchange and ICE candidate relay through the signaling client
+- Mute, camera toggle, next-match and hang-up controls
+
+Set the signaling server address at build/run time (do not hardcode a production endpoint):
+```bash
+# Android emulator talking to a server running on the development computer
+flutter run --dart-define=RLIVE_SIGNALING_URL=ws://10.0.2.2:8080
+
+# Physical Android phone: use the computer's reachable LAN IP during local testing
+flutter run --dart-define=RLIVE_SIGNALING_URL=ws://192.168.1.20:8080
+```
+Replace the example LAN address with the development computer's actual address. Production must use `wss://` behind TLS.
+
+## Automated checks
+GitHub Actions runs the Node signaling integration test and Flutter dependency/analyzer checks on pushes and pull requests. Check the Actions tab for the actual result.
+
+## Important deployment and security limits
+The signaling server is only a development foundation at this point. It is not deployed, has no account authentication or abuse throttling yet, and uses an in-memory queue that resets when restarted. The sample STUN server alone is not enough for reliable calls across all mobile networks; a production TURN service is required. Do not expose this prototype as a public service until authentication, TLS, rate limits, reporting/blocking, moderation and privacy controls are implemented.
+
 ## Next engineering milestones
-1. Generate native Android project and run Flutter static analysis.
-2. Add authenticated WebSocket signaling, token validation and abuse/rate controls.
-3. Connect Flutter WebRTC peer connections, local camera/microphone tracks and ICE exchange.
-4. Deploy a TURN service and test networks with restrictive NAT/firewalls.
+1. Review GitHub Actions results and resolve any analyzer or test failures.
+2. Deploy the signaling server behind TLS and configure a production `wss://` endpoint.
+3. Add authenticated sessions, token validation, rate limits and abuse protection.
+4. Deploy TURN and test calls across Wi-Fi and mobile data on two physical Android phones.
 5. Add private rooms, invite links, room owner controls, block/report and moderation.
 6. Add live streaming using an SFU.
-7. Test on physical Android devices and build a signed release APK.
+7. Build and sign a release APK after physical-device testing.
 
 ## Safety and privacy requirements before public launch
 - Restrict access to adults or implement a legally reviewed age-appropriate experience.
