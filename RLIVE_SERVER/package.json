@@ -1,0 +1,15 @@
+{
+  "name": "rlive-signaling-server",
+  "version": "0.1.0",
+  "private": true,
+  "description": "WebSocket signaling and random matchmaking foundation for RLIVE",
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test"
+  },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}
