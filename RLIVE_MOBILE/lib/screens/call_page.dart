@@ -432,7 +432,7 @@ class _CallPageState extends State<CallPage> {
                       bottom: 14,
                       child: DecoratedBox(
                         decoration: BoxDecoration(
-                          color: Colors.black.withOpacity(.48),
+                          color: Colors.black.withValues(alpha: .48),
                           borderRadius: BorderRadius.circular(14),
                         ),
                         child: Padding(
@@ -477,7 +477,7 @@ class _CallPageState extends State<CallPage> {
                   const SizedBox(height: 8),
                   Text(
                     'Güvenliğin için istemediğin bir görüşmeyi hemen bitirebilirsin.',
-                    style: TextStyle(color: Colors.white.withOpacity(.55), fontSize: 11),
+                    style: TextStyle(color: Colors.white.withValues(alpha: .55), fontSize: 11),
                     textAlign: TextAlign.center,
                   ),
                 ],
@@ -526,7 +526,7 @@ class _ControlButton extends StatelessWidget {
       style: OutlinedButton.styleFrom(
         padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 4),
         foregroundColor: Colors.white,
-        side: BorderSide(color: Colors.white.withOpacity(.18)),
+        side: BorderSide(color: Colors.white.withValues(alpha: .18)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
