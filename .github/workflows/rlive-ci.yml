@@ -63,31 +63,31 @@ jobs:
           source = gradle.read_text()
           source = source.replace("compileSdk = flutter.compileSdkVersion", "compileSdk = 35")
           gradle.write_text(source)
-          root_gradle = Path("android/build.gradle.kts")
-          if not root_gradle.exists():
-              raise SystemExit("Expected root Kotlin Gradle file was not generated")
-          root_source = root_gradle.read_text()
-          root_source += """
-          
-          // Set compile SDK when each Android library plugin is applied.
-          subprojects {
-              plugins.withId("com.android.library") {
-                  val androidExtension = extensions.findByName("android")
-                  if (androidExtension != null) {
-                      val setter = androidExtension.javaClass.methods.firstOrNull {
-                          it.name == "setCompileSdkVersion" && it.parameterCount == 1
-                      }
-                      setter?.invoke(androidExtension, 35)
-                  }
-              }
-          }
-          """
-          root_gradle.write_text(root_source)
           print("App and Android library compileSdk set to 35")
           PY
       - name: Resolve dependencies
         working-directory: /tmp/rlive-build
         run: flutter pub get
+      - name: Patch WebRTC Android compile SDK
+        working-directory: /tmp/rlive-build
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import glob
+          candidates = glob.glob(str(Path.home() / ".pub-cache/hosted/pub.dev/flutter_webrtc-*/android/build.gradle"))
+          if not candidates:
+              raise SystemExit("flutter_webrtc Android Gradle file not found in Pub cache")
+          plugin_gradle = Path(candidates[0])
+          source = plugin_gradle.read_text()
+          import re
+          source, count = re.subn(r"(compileSdkVersion\s+)\d+", r"\\g<1>35", source, count=1)
+          if count == 0:
+              source, count = re.subn(r"(compileSdk\s*=\s*)\d+", r"\\g<1>35", source, count=1)
+          if count == 0:
+              source = source.replace("android {", "android {\\n    compileSdkVersion 35", 1)
+          plugin_gradle.write_text(source)
+          print(f"Patched {plugin_gradle} to compileSdk 35")
+          PY
       - name: Build debug APK
         working-directory: /tmp/rlive-build
         run: flutter build apk --debug
