@@ -34,3 +34,31 @@ jobs:
       - name: Analyze Flutter code
         working-directory: RLIVE_MOBILE
         run: flutter analyze
+
+  android-debug-apk:
+    runs-on: ubuntu-latest
+    needs: [flutter-mobile]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Generate Android project scaffold
+        run: flutter create --platforms=android --project-name rlive /tmp/rlive-build
+      - name: Copy RLIVE mobile source
+        run: |
+          cp -R RLIVE_MOBILE/lib /tmp/rlive-build/lib
+          cp RLIVE_MOBILE/pubspec.yaml /tmp/rlive-build/pubspec.yaml
+          cp RLIVE_MOBILE/android/app/src/main/AndroidManifest.xml /tmp/rlive-build/android/app/src/main/AndroidManifest.xml
+      - name: Resolve dependencies
+        working-directory: /tmp/rlive-build
+        run: flutter pub get
+      - name: Build debug APK
+        working-directory: /tmp/rlive-build
+        run: flutter build apk --debug
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: rlive-android-debug-apk
+          path: /tmp/rlive-build/build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
