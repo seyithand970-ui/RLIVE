@@ -157,9 +157,9 @@ const heartbeat = setInterval(() => {
   for (const [clientId, client] of clients) {
     if (!client.alive) {
       client.ws.terminate();
-      clients.delete(clientId);
       removeFromQueue(clientId);
       unpair(clientId);
+      clients.delete(clientId);
       continue;
     }
     client.alive = false;
