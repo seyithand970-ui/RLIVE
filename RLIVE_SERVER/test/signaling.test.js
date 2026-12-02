@@ -61,7 +61,7 @@ test('health endpoint and random matching relay work', async (t) => {
 
   const firstConnected = waitForType(first, 'connected');
   const secondConnected = waitForType(second, 'connected');
-  await Promise.all([firstConnected, secondConnected]);
+  const [firstHello, secondHello] = await Promise.all([firstConnected, secondConnected]);
 
   const firstQueued = waitForType(first, 'queued');
   const secondQueued = waitForType(second, 'queued');
@@ -74,7 +74,8 @@ test('health endpoint and random matching relay work', async (t) => {
   const [firstMatch, secondMatch] = await Promise.all([firstMatched, secondMatched]);
   assert.equal(firstMatch.initiator, true);
   assert.equal(secondMatch.initiator, false);
-  assert.equal(firstMatch.peerId, secondMatch.peerId === undefined ? null : firstMatch.peerId);
+  assert.equal(firstMatch.peerId, secondHello.clientId);
+  assert.equal(secondMatch.peerId, firstHello.clientId);
 
   const relayedSignal = waitForType(second, 'signal');
   first.send(JSON.stringify({
