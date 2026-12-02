@@ -63,7 +63,27 @@ jobs:
           source = gradle.read_text()
           source = source.replace("compileSdk = flutter.compileSdkVersion", "compileSdk = 35")
           gradle.write_text(source)
-          print("Android compileSdk set to 35")
+          root_gradle = Path("android/build.gradle.kts")
+          if not root_gradle.exists():
+              raise SystemExit("Expected root Kotlin Gradle file was not generated")
+          root_source = root_gradle.read_text()
+          root_source += """
+          
+          // Align Android library plugins (including flutter_webrtc) with API 35.
+          subprojects {
+              afterEvaluate {
+                  val androidExtension = extensions.findByName("android")
+                  if (androidExtension != null) {
+                      val setter = androidExtension.javaClass.methods.firstOrNull {
+                          it.name == "setCompileSdkVersion" && it.parameterCount == 1
+                      }
+                      setter?.invoke(androidExtension, 35)
+                  }
+              }
+          }
+          """
+          root_gradle.write_text(root_source)
+          print("App and Android library compileSdk set to 35")
           PY
       - name: Resolve dependencies
         working-directory: /tmp/rlive-build
