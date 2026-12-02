@@ -61,9 +61,9 @@ jobs:
           if not gradle.exists():
               raise SystemExit("Expected Flutter Kotlin Gradle file was not generated")
           source = gradle.read_text()
-          source = source.replace("compileSdk = flutter.compileSdkVersion", "compileSdk = 35")
+          source = source.replace("compileSdk = flutter.compileSdkVersion", "compileSdk = 36")
           gradle.write_text(source)
-          print("App and Android library compileSdk set to 35")
+          print("App compileSdk set to 36")
           PY
       - name: Resolve dependencies
         working-directory: /tmp/rlive-build
@@ -80,13 +80,13 @@ jobs:
           plugin_gradle = Path(candidates[0])
           source = plugin_gradle.read_text()
           import re
-          source, count = re.subn(r"(compileSdkVersion\s+)\d+", r"\g<1>35", source, count=1)
+          source, count = re.subn(r"(compileSdkVersion\s+)\d+", r"\g<1>36", source, count=1)
           if count == 0:
-              source, count = re.subn(r"(compileSdk\s*=\s*)\d+", r"\g<1>35", source, count=1)
+              source, count = re.subn(r"(compileSdk\s*=\s*)\d+", r"\g<1>36", source, count=1)
           if count == 0:
-              source = source.replace("android {", "android {\n    compileSdkVersion 35", 1)
+              source = source.replace("android {", "android {\n    compileSdkVersion 36", 1)
           plugin_gradle.write_text(source)
-          print(f"Patched {plugin_gradle} to compileSdk 35")
+          print(f"Patched {plugin_gradle} to compileSdk 36")
           PY
       - name: Build debug APK
         working-directory: /tmp/rlive-build
