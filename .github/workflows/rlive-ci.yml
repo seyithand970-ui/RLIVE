@@ -90,7 +90,14 @@ jobs:
           PY
       - name: Build debug APK
         working-directory: /tmp/rlive-build
-        run: flutter build apk --debug --dart-define=RLIVE_SIGNALING_URL=wss://rlive.bonto.page
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          flutter build apk --debug \
+            --dart-define=RLIVE_SIGNALING_URL=wss://rlive.bonto.page \
+            --dart-define=SUPABASE_URL="$SUPABASE_URL" \
+            --dart-define=SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY"
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
