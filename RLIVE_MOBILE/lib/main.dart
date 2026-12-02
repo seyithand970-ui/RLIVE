@@ -207,22 +207,53 @@ class LivePage extends StatelessWidget {
 
 class ProfilePage extends StatelessWidget {
   const ProfilePage({super.key});
+
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.all(20),
-    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      const SizedBox(height: 12),
-      const Brand(),
-      const SizedBox(height: 32),
-      const Center(child: CircleAvatar(radius: 42, backgroundColor: Color(0xFF34304F), child: Icon(Icons.person, size: 42))),
-      const SizedBox(height: 14),
-      const Center(child: Text('RLIVE kullanıcısı', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold))),
-      const Center(child: Text('Profilini oluşturmak için kayıt ol', style: TextStyle(color: muted, fontSize: 12))),
-      const SizedBox(height: 26),
-      FeatureTile(icon: Icons.person_outline, title: 'Hesap bilgileri', subtitle: 'Profil ve kişisel bilgilerini düzenle.', color: violet, onTap: () => _notice(context, 'Hesap', 'Kayıt ve profil sistemi henüz bağlanmadı.')),
-      FeatureTile(icon: Icons.privacy_tip_outlined, title: 'Gizlilik ve güvenlik', subtitle: 'Engellenen kullanıcılar ve izinler.', color: const Color(0xFF246E89), onTap: () => _notice(context, 'Gizlilik', 'Gizlilik ve güvenlik ayarları sonraki aşamada eklenecek.')),
-    ]),
-  );
+  Widget build(BuildContext context) {
+    final user = Supabase.instance.client.auth.currentUser;
+    final displayName = (user?.userMetadata?['display_name'] as String?)?.trim();
+    final title = (displayName != null && displayName.isNotEmpty)
+        ? displayName
+        : 'RLIVE kullanıcısı';
+    final contact = user?.email ?? user?.phone ?? 'Hesap bilgisi bulunamadı';
+
+    return ListView(
+      padding: const EdgeInsets.all(20),
+      children: [
+        const SizedBox(height: 12),
+        const Brand(),
+        const SizedBox(height: 32),
+        const Center(child: CircleAvatar(radius: 42, backgroundColor: Color(0xFF34304F), child: Icon(Icons.person, size: 42))),
+        const SizedBox(height: 14),
+        Center(child: Text(title, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold))),
+        Center(child: Text(contact, style: const TextStyle(color: muted, fontSize: 12))),
+        const SizedBox(height: 26),
+        FeatureTile(
+          icon: Icons.person_outline,
+          title: 'Hesap bilgileri',
+          subtitle: 'Kayıtlı hesap iletişim bilgilerini görüntüle.',
+          color: violet,
+          onTap: () => _notice(context, 'Hesap bilgileri', contact),
+        ),
+        FeatureTile(
+          icon: Icons.privacy_tip_outlined,
+          title: 'Gizlilik ve güvenlik',
+          subtitle: 'Gizlilik politikası ve güvenlik bilgileri.',
+          color: const Color(0xFF246E89),
+          onTap: () => _notice(context, 'Gizlilik', 'Görüşmeler varsayılan olarak kaydedilmez. Şikâyet, engelleme ve hesap silme sistemleri herkese açık yayın öncesinde tamamlanacaktır.'),
+        ),
+        const SizedBox(height: 12),
+        OutlinedButton.icon(
+          onPressed: () async {
+            await Supabase.instance.client.auth.signOut();
+          },
+          icon: const Icon(Icons.logout),
+          label: const Text('Güvenli çıkış yap'),
+          style: OutlinedButton.styleFrom(foregroundColor: Colors.white, padding: const EdgeInsets.symmetric(vertical: 14)),
+        ),
+      ],
+    );
+  }
 }
 
 class CallPreviewPage extends StatelessWidget {
