@@ -1,0 +1,94 @@
+name: RLIVE Play Store release bundle
+
+on:
+  workflow_dispatch:
+
+jobs:
+  android-release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Check release signing secrets
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+        run: |
+          test -n "$KEYSTORE_BASE64" || (echo "Missing ANDROID_KEYSTORE_BASE64" && exit 1)
+          test -n "$KEY_ALIAS" || (echo "Missing ANDROID_KEY_ALIAS" && exit 1)
+          test -n "$KEY_PASSWORD" || (echo "Missing ANDROID_KEY_PASSWORD" && exit 1)
+          test -n "$STORE_PASSWORD" || (echo "Missing ANDROID_STORE_PASSWORD" && exit 1)
+      - name: Generate Android project with permanent application ID
+        run: flutter create --platforms=android --org com.rlive --project-name app /tmp/rlive-build
+      - name: Copy app source and manifest
+        run: |
+          rm -rf /tmp/rlive-build/lib
+          mkdir -p /tmp/rlive-build/lib
+          cp -R RLIVE_MOBILE/lib/. /tmp/rlive-build/lib/
+          cp RLIVE_MOBILE/pubspec.yaml /tmp/rlive-build/pubspec.yaml
+          cp RLIVE_MOBILE/android/app/src/main/AndroidManifest.xml /tmp/rlive-build/android/app/src/main/AndroidManifest.xml
+      - name: Configure Play target API and release signing
+        working-directory: /tmp/rlive-build
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 --decode > android/app/rlive-upload.jks
+          cat > android/key.properties <<EOF
+          storePassword=$STORE_PASSWORD
+          keyPassword=$KEY_PASSWORD
+          keyAlias=$KEY_ALIAS
+          storeFile=rlive-upload.jks
+          EOF
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("android/app/build.gradle.kts")
+          s = p.read_text()
+          s = s.replace("compileSdk = flutter.compileSdkVersion", "compileSdk = 36")
+          s = s.replace("defaultConfig {", "defaultConfig {\\n        applicationId = \"com.rlive.app\"")
+          s = s.replace("minSdk = flutter.minSdkVersion", "minSdk = 23")
+          s = s.replace("targetSdk = flutter.targetSdkVersion", "targetSdk = 36")
+          marker = "android {"
+          signing = """
+          val keyProperties = java.util.Properties()
+          val keyPropertiesFile = rootProject.file("key.properties")
+          keyProperties.load(java.io.FileInputStream(keyPropertiesFile))
+          """
+          s = s.replace(marker, marker + "\\n" + signing)
+          s = s.replace("    buildTypes {", """
+              signingConfigs {
+                  create("release") {
+                      keyAlias = keyProperties["keyAlias"] as String
+                      keyPassword = keyProperties["keyPassword"] as String
+                      storeFile = file(keyProperties["storeFile"] as String)
+                      storePassword = keyProperties["storePassword"] as String
+                  }
+              }
+              buildTypes {
+                  getByName("release") { signingConfig = signingConfigs.getByName("release") }
+          """)
+          p.write_text(s)
+          PY
+      - name: Resolve dependencies
+        working-directory: /tmp/rlive-build
+        run: flutter pub get
+      - name: Build signed Android App Bundle
+        working-directory: /tmp/rlive-build
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          test -n "$SUPABASE_URL" || (echo "Missing SUPABASE_URL" && exit 1)
+          test -n "$SUPABASE_ANON_KEY" || (echo "Missing SUPABASE_ANON_KEY" && exit 1)
+          flutter build appbundle --release --dart-define=RLIVE_SIGNALING_URL=wss://rlive.bonto.page --dart-define=SUPABASE_URL="$SUPABASE_URL" --dart-define=SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rlive-google-play-aab
+          path: /tmp/rlive-build/build/app/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
