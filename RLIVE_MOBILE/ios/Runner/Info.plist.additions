@@ -1,0 +1,5 @@
+Add these keys inside the main <dict> of ios/Runner/Info.plist when generating the iOS runner:
+<key>NSCameraUsageDescription</key>
+<string>RLIVE görüntülü sohbet için kameranı kullanır.</string>
+<key>NSMicrophoneUsageDescription</key>
+<string>RLIVE görüntülü sohbet için mikrofonunu kullanır.</string>
