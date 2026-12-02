@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'screens/call_page.dart';
+
 const Color bg = Color(0xFF080D18);
 const Color panel = Color(0xFF151E31);
 const Color violet = Color(0xFF9275FF);
@@ -110,7 +112,7 @@ class DiscoverPage extends StatelessWidget {
               SizedBox(
                 width: double.infinity,
                 child: FilledButton.icon(
-                  onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CallPreviewPage())),
+                  onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CallPage())),
                   icon: const Icon(Icons.videocam_outlined),
                   label: const Text('Eşleşmeye başla'),
                   style: FilledButton.styleFrom(backgroundColor: violet, foregroundColor: Colors.white, padding: const EdgeInsets.symmetric(vertical: 15)),
