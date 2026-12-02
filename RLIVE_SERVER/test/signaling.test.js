@@ -85,4 +85,8 @@ test('health endpoint and random matching relay work', async (t) => {
   const received = await relayedSignal;
   assert.equal(received.payload.kind, 'offer');
   assert.equal(received.payload.data.sdp, 'test-sdp');
+
+  const peerLeft = waitForType(second, 'peer_left');
+  first.close();
+  await peerLeft;
 });
