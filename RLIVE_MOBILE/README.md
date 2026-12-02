@@ -56,6 +56,16 @@ flutter run --dart-define=RLIVE_SIGNALING_URL=ws://192.168.1.20:8080
 ```
 Replace the example LAN address with the development computer's actual address. Production must use `wss://` behind TLS.
 
+## Deploy the signaling server
+A Render blueprint is included at the repository root (`render.yaml`). To deploy it:
+1. Open Render and connect the GitHub repository `seyithand970-ui/RLIVE`.
+2. Select the repository's `render.yaml` blueprint.
+3. Create the web service and wait for deployment to finish.
+4. Open the generated service URL with `/health`; it should return JSON with `ok: true`.
+5. Use the service's secure WebSocket address (`wss://YOUR-SERVICE.onrender.com`) as `RLIVE_SIGNALING_URL` when building the mobile app.
+
+The service is not deployed by committing this file. A Render account and an explicit deployment action are still required. Check the provider's current pricing before creating a paid service.
+
 ## Automated checks
 GitHub Actions runs the Node signaling integration test and Flutter dependency/analyzer checks on pushes and pull requests. Check the Actions tab for the actual result.
 
