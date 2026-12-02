@@ -56,7 +56,7 @@ class _MainShellState extends State<MainShell> {
       body: SafeArea(child: IndexedStack(index: selected, children: pages)),
       bottomNavigationBar: NavigationBar(
         backgroundColor: const Color(0xFF101827),
-        indicatorColor: violet.withOpacity(.22),
+        indicatorColor: violet.withValues(alpha: .22),
         selectedIndex: selected,
         onDestinationSelected: (value) => setState(() => selected = value),
         destinations: const [
@@ -98,7 +98,7 @@ class DiscoverPage extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(24),
             gradient: const LinearGradient(colors: [Color(0xFF30265D), Color(0xFF17243A)], begin: Alignment.topLeft, end: Alignment.bottomRight),
-            border: Border.all(color: Colors.white.withOpacity(.10)),
+            border: Border.all(color: Colors.white.withValues(alpha: .10)),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -284,7 +284,7 @@ class FeatureTile extends StatelessWidget {
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: const BorderSide(color: Colors.white10)),
     child: ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 7),
-      leading: CircleAvatar(backgroundColor: color.withOpacity(.2), child: Icon(icon, color: color)),
+      leading: CircleAvatar(backgroundColor: color.withValues(alpha: .2), child: Icon(icon, color: color)),
       title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
       subtitle: Text(subtitle, style: const TextStyle(color: muted, fontSize: 11)),
       trailing: const Icon(Icons.chevron_right, color: muted),
