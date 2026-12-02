@@ -1,13 +1,24 @@
 import 'package:flutter/material.dart';
 
 import 'screens/call_page.dart';
+import 'screens/auth_gate.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 const Color bg = Color(0xFF080D18);
 const Color panel = Color(0xFF151E31);
 const Color violet = Color(0xFF9275FF);
 const Color muted = Color(0xFFAAB5C8);
 
-void main() => runApp(const RLiveApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  if (SupabaseConfig.isConfigured) {
+    await Supabase.initialize(
+      url: SupabaseConfig.url,
+      anonKey: SupabaseConfig.anonKey,
+    );
+  }
+  runApp(const RLiveApp());
+}
 
 class RLiveApp extends StatelessWidget {
   const RLiveApp({super.key});
@@ -28,7 +39,7 @@ class RLiveApp extends StatelessWidget {
         useMaterial3: true,
         fontFamily: 'Roboto',
       ),
-      home: const MainShell(),
+      home: const AuthGate(child: MainShell()),
     );
   }
 }
