@@ -52,6 +52,19 @@ jobs:
           cp -R RLIVE_MOBILE/lib/. /tmp/rlive-build/lib/
           cp RLIVE_MOBILE/pubspec.yaml /tmp/rlive-build/pubspec.yaml
           cp RLIVE_MOBILE/android/app/src/main/AndroidManifest.xml /tmp/rlive-build/android/app/src/main/AndroidManifest.xml
+      - name: Set Android compile SDK for WebRTC dependencies
+        working-directory: /tmp/rlive-build
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          gradle = Path("android/app/build.gradle.kts")
+          if not gradle.exists():
+              raise SystemExit("Expected Flutter Kotlin Gradle file was not generated")
+          source = gradle.read_text()
+          source = source.replace("compileSdk = flutter.compileSdkVersion", "compileSdk = 35")
+          gradle.write_text(source)
+          print("Android compileSdk set to 35")
+          PY
       - name: Resolve dependencies
         working-directory: /tmp/rlive-build
         run: flutter pub get
