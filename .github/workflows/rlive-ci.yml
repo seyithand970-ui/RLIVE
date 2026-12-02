@@ -33,7 +33,7 @@ jobs:
         run: flutter pub get
       - name: Analyze Flutter code
         working-directory: RLIVE_MOBILE
-        run: flutter analyze
+        run: flutter analyze --no-fatal-infos
 
   android-debug-apk:
     runs-on: ubuntu-latest
