@@ -47,7 +47,9 @@ jobs:
         run: flutter create --platforms=android --project-name rlive /tmp/rlive-build
       - name: Copy RLIVE mobile source
         run: |
-          cp -R RLIVE_MOBILE/lib /tmp/rlive-build/lib
+          rm -rf /tmp/rlive-build/lib
+          mkdir -p /tmp/rlive-build/lib
+          cp -R RLIVE_MOBILE/lib/. /tmp/rlive-build/lib/
           cp RLIVE_MOBILE/pubspec.yaml /tmp/rlive-build/pubspec.yaml
           cp RLIVE_MOBILE/android/app/src/main/AndroidManifest.xml /tmp/rlive-build/android/app/src/main/AndroidManifest.xml
       - name: Resolve dependencies
