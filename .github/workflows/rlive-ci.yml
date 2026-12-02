@@ -80,11 +80,11 @@ jobs:
           plugin_gradle = Path(candidates[0])
           source = plugin_gradle.read_text()
           import re
-          source, count = re.subn(r"(compileSdkVersion\s+)\d+", r"\\g<1>35", source, count=1)
+          source, count = re.subn(r"(compileSdkVersion\s+)\d+", r"\g<1>35", source, count=1)
           if count == 0:
-              source, count = re.subn(r"(compileSdk\s*=\s*)\d+", r"\\g<1>35", source, count=1)
+              source, count = re.subn(r"(compileSdk\s*=\s*)\d+", r"\g<1>35", source, count=1)
           if count == 0:
-              source = source.replace("android {", "android {\\n    compileSdkVersion 35", 1)
+              source = source.replace("android {", "android {\n    compileSdkVersion 35", 1)
           plugin_gradle.write_text(source)
           print(f"Patched {plugin_gradle} to compileSdk 35")
           PY
