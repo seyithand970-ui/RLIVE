@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: rlive-signaling
+    runtime: docker
+    rootDir: RLIVE_SERVER
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
