@@ -69,9 +69,9 @@ jobs:
           root_source = root_gradle.read_text()
           root_source += """
           
-          // Align Android library plugins (including flutter_webrtc) with API 35.
+          // Set compile SDK when each Android library plugin is applied.
           subprojects {
-              afterEvaluate {
+              plugins.withId("com.android.library") {
                   val androidExtension = extensions.findByName("android")
                   if (androidExtension != null) {
                       val setter = androidExtension.javaClass.methods.firstOrNull {
