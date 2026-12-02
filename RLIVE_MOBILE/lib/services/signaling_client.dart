@@ -44,6 +44,7 @@ class SignalingClient {
   }
 
   void joinRandom() => _send({'type': 'join_random'});
+  void sendPing() => _send({'type': 'ping'});
   void leaveQueue() => _send({'type': 'leave_queue'});
   void leaveCall() => _send({'type': 'leave_call'});
 
