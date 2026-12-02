@@ -1,0 +1,36 @@
+name: RLIVE checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  signaling-server:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install server dependencies
+        working-directory: RLIVE_SERVER
+        run: npm install
+      - name: Run signaling integration tests
+        working-directory: RLIVE_SERVER
+        run: npm test
+
+  flutter-mobile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Resolve Flutter dependencies
+        working-directory: RLIVE_MOBILE
+        run: flutter pub get
+      - name: Analyze Flutter code
+        working-directory: RLIVE_MOBILE
+        run: flutter analyze
